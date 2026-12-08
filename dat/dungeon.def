@@ -25,6 +25,7 @@ LEVALIGN:	neutral
 CHAINBRANCH:	"Sokoban" "oracle" + (1, 0) up
 RNDLEVEL:	"bigrm" "B" @ (10, 3) 40 10
 CHAINBRANCH:	"The Quest" "oracle" + (6, 2) portal
+CHAINBRANCH:	"Artifact Quest" "oracle" + (6, 3) portal
 BRANCH:		"Fort Ludios" @ (18, 4) portal
 LEVEL:		"nymph" "N" @ (8, 12) 45
 LEVEL:		"forest" "J" @ (12, 10) 40
@@ -197,6 +198,14 @@ ENTRY:       3
 LEVEL:       "wizard1" "none" @ (1, 0)
 LEVEL:       "wizard2" "X"    @ (2, 0)
 LEVEL:       "wizard3" "Y"    @ (3, 0)
+
+#
+#	A temporary quest branch opened by wishing for another role's artifact.
+#
+DUNGEON:	"Artifact Quest" "none" (5, 2)
+LEVEL:		"a-strt" "none" @ (1, 1)
+LEVEL:		"a-loca" "L" @ (3, 1)
+LEVEL:		"a-goal" "none" @ (-1, 0)
 
 #
 #	The Endgame levels

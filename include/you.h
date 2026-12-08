@@ -411,6 +411,10 @@ struct you {
     struct u_have uhave;        /* you're carrying special objects */
     struct u_conduct uconduct;  /* KMH, conduct */
     struct u_roleplay uroleplay;
+    Bitfield(uartifact_quest_active, 1);
+    short uartifact_quest_role, uartifact_quest_otyp;
+    d_level uartifact_quest_origin;
+    xchar uartifact_quest_x, uartifact_quest_y;
     struct attribs acurr,       /* your current attributes (eg. str)*/
                     aexe,       /* for gain/loss via "exercise" */
                     abon,       /* your bonus attributes (eg. str) */

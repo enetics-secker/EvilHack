@@ -1524,14 +1524,30 @@ boolean at_stairs, falling, portal;
     boolean cant_go_back, great_effort,
             up = (depth(newlevel) < depth(&u.uz)),
             newdungeon = (u.uz.dnum != newlevel->dnum),
+            leaving_artifact_quest = In_artifact_quest(&u.uz)
+                && !In_artifact_quest(newlevel),
+            forced_artifact_quest_exit = FALSE,
             was_in_W_tower = In_W_tower(u.ux, u.uy, &u.uz),
             familiar = FALSE,
             new = FALSE; /* made a new level? */
     struct monst *mtmp;
+    d_level artifact_quest_exit;
     char whynot[BUFSZ];
     char *annotation;
     int dist = depth(newlevel) - depth(&u.uz);
     boolean do_fall_dmg = FALSE;
+
+    if (leaving_artifact_quest && u.uartifact_quest_active
+        && !on_level(newlevel, &u.uartifact_quest_origin)) {
+        assign_level(&artifact_quest_exit, &u.uartifact_quest_origin);
+        newlevel = &artifact_quest_exit;
+        at_stairs = falling = FALSE;
+        portal = FALSE;
+        forced_artifact_quest_exit = TRUE;
+        up = depth(newlevel) < depth(&u.uz);
+        newdungeon = (u.uz.dnum != newlevel->dnum);
+        dist = depth(newlevel) - depth(&u.uz);
+    }
 
     if (dunlev(newlevel) > dunlevs_in_dungeon(newlevel))
         newlevel->dlevel = dunlevs_in_dungeon(newlevel);
@@ -1710,6 +1726,8 @@ boolean at_stairs, falling, portal;
     }
     savelev(fd, ledger_no(&u.uz),
             cant_go_back ? FREE_SAVE : (WRITE_SAVE | FREE_SAVE));
+    if (leaving_artifact_quest)
+        artifact_quest_clear_levels();
     /* air bubbles and clouds are saved in game-state rather than with the
        level they're used on; in normal play, you can't leave and return
        to any endgame level--bubbles aren't needed once you move to the
@@ -1880,6 +1898,7 @@ boolean at_stairs, falling, portal;
                                          : "descend the stairs");
             }
         }
+
     } else { /* trap door or level_tele or In_endgame */
         u_on_rndspot((up ? 1 : 0) | (was_in_W_tower ? 2 : 0));
         if (falling) {
@@ -1890,11 +1909,30 @@ boolean at_stairs, falling, portal;
         }
     }
 
+    if (forced_artifact_quest_exit)
+        u_on_newpos(u.uartifact_quest_x, u.uartifact_quest_y);
+
+    if (leaving_artifact_quest && u.uartifact_quest_active
+        && on_level(&u.uz, &u.uartifact_quest_origin)) {
+        struct trap *t = t_at(u.uartifact_quest_x, u.uartifact_quest_y);
+
+        if (t && t->ttyp == MAGIC_PORTAL
+            && t->dst.dnum == artifact_quest_dnum
+            && t->dst.dlevel == artifact_qstart_level.dlevel) {
+            deltrap(t);
+            newsym(u.uartifact_quest_x, u.uartifact_quest_y);
+        }
+        u.uartifact_quest_active = 0;
+        u.uartifact_quest_role = 0;
+        u.uartifact_quest_otyp = 0;
+    }
+
     if (Punished)
         placebc();
     obj_delivery(FALSE);
     losedogs();
     kill_genocided_monsters(); /* for those wiped out while in limbo */
+    artifact_quest_hostile();
     /*
      * Expire all timers that have gone off while away.  Must be
      * after migrating monsters and objects are delivered

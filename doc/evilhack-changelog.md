@@ -5082,6 +5082,8 @@ The following changes to date are:
 
 ### Version 0.9.3
 
+- Wishing for another role's quest artifact opens a temporary, hostile quest
+  portal with no level restriction or Bell of Opening; it vanishes on exit
 - Latest merges from 'vanilla' NetHack 3.6.7 official release (as of
   February 9th, 2026)
 - Initial preparation for new version (0.9.3)

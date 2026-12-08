@@ -893,13 +893,35 @@ makelevel()
 
         /* check for special levels */
         if (slev && !Is_rogue_level(&u.uz)) {
-            makemaz(slev->proto);
+            if (In_artifact_quest(&u.uz)) {
+                char questmap[16];
+                const char *stage = on_level(&u.uz, &artifact_qstart_level)
+                                        ? "strt"
+                                    : on_level(&u.uz, &artifact_qlocate_level)
+                                        ? "loca"
+                                        : "goal";
+
+                Sprintf(questmap, "%s-%s",
+                        roles[u.uartifact_quest_role].filecode, stage);
+                makemaz(questmap);
+            } else {
+                makemaz(slev->proto);
+            }
             return;
         } else if (dungeons[u.uz.dnum].proto[0]) {
             makemaz("");
             return;
         } else if (In_mines(&u.uz)) {
             makemaz("minefill");
+            return;
+        } else if (In_artifact_quest(&u.uz)) {
+            char fillname[16];
+            const struct Role *qrole = &roles[u.uartifact_quest_role];
+
+            Sprintf(fillname, "%s-fil", qrole->filecode);
+            Strcat(fillname,
+                   (u.uz.dlevel < artifact_qlocate_level.dlevel) ? "a" : "b");
+            makemaz(fillname);
             return;
         } else if (In_quest(&u.uz)) {
             char fillname[16];
@@ -1245,7 +1267,7 @@ boolean skip_lvl_checks;
         if (In_mines(&u.uz)) {
             goldprob *= 2;
             gemprob *= 3;
-        } else if (In_quest(&u.uz)) {
+        } else if (In_quest(&u.uz) || In_artifact_quest(&u.uz)) {
             goldprob /= 4;
             gemprob /= 6;
         }
@@ -1497,6 +1519,11 @@ xchar x, y; /* location */
     if (!br || made_branch)
         return;
 
+    if (br->end2.dnum == artifact_quest_dnum
+        && on_level(&br->end1, &u.uz)
+        && !u.uartifact_quest_active)
+        return;
+
     if (!x) { /* find random coordinates for branch */
         br_room = find_branch_room(&m);
         x = m.x;
@@ -1513,6 +1540,8 @@ xchar x, y; /* location */
         /* we're on end2 */
         make_stairs = br->type != BR_NO_END2;
         dest = &br->end1;
+        if (In_artifact_quest(&u.uz))
+            dest = &u.uz0;
     }
 
     /* find_branch_room() may have failed to land mp on a valid tile;

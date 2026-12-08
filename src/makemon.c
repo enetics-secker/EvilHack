@@ -3800,6 +3800,8 @@ long mmflags;
         EMIN(mtmp)->min_align = sgn(mal);
     }
 
+    if (In_artifact_quest(&u.uz))
+        mtmp->mpeaceful = mtmp->mtame = FALSE;
     set_malign(mtmp); /* having finished peaceful changes */
     if (anymon && !(mmflags & MM_NOGRP)) {
         if ((ptr->geno & G_SGROUP) && rn2(2)) {
@@ -3969,7 +3971,8 @@ rndmonst()
     int weight, totalweight, selected_mndx, zlevel, minmlev, maxmlev;
     boolean elemlevel, upper;
 
-    if (u.uz.dnum == quest_dnum && rn2(7) && (ptr = qt_montype()) != 0)
+    if ((In_quest(&u.uz) || In_artifact_quest(&u.uz))
+        && rn2(7) && (ptr = qt_montype()) != 0)
         return ptr;
 
     zlevel = level_difficulty();

@@ -13,6 +13,9 @@
 #define X_START "x-strt"
 #define X_LOCATE "x-loca"
 #define X_GOAL "x-goal"
+#define A_START "a-strt"
+#define A_LOCATE "a-loca"
+#define A_GOAL "a-goal"
 
 struct proto_dungeon {
     struct tmpdungeon tmpdungeon[MAXDUNGEON];
@@ -743,6 +746,9 @@ struct level_map {
                   { X_START, &qstart_level },
                   { X_LOCATE, &qlocate_level },
                   { X_GOAL, &nemesis_level },
+                  { A_START, &artifact_qstart_level },
+                  { A_LOCATE, &artifact_qlocate_level },
+                  { A_GOAL, &artifact_qgoal_level },
                   { "", (d_level *) 0 } };
 
 /* initialize the "dungeon" structs */
@@ -998,6 +1004,7 @@ init_dungeons()
      *  I hate hardwiring these names. :-(
      */
     quest_dnum = dname_to_dnum("The Quest");
+    artifact_quest_dnum = dname_to_dnum("Artifact Quest");
     sokoban_dnum = dname_to_dnum("Sokoban");
     mines_dnum = dname_to_dnum("The Gnomish Mines");
     tower_dnum = dname_to_dnum("Vlad's Tower");
@@ -1468,6 +1475,13 @@ In_quest(lev)
 d_level *lev;
 {
     return (boolean) (lev->dnum == quest_dnum);
+}
+
+boolean
+In_artifact_quest(lev)
+d_level *lev;
+{
+    return (boolean) (lev->dnum == artifact_quest_dnum);
 }
 
 /* are you in the mines dungeon? */

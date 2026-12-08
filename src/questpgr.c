@@ -717,17 +717,23 @@ struct permonst *
 qt_montype()
 {
     int qpm;
+    const struct Role *qrole = &urole;
+
+    if (In_artifact_quest(&u.uz)
+        && u.uartifact_quest_role >= 0
+        && roles[u.uartifact_quest_role].name.m)
+        qrole = &roles[u.uartifact_quest_role];
 
     if (rn2(5)) {
-        qpm = urole.enemy1num;
+        qpm = qrole->enemy1num;
         if (qpm != NON_PM && rn2(5) && !(mvitals[qpm].mvflags & G_GENOD))
             return &mons[qpm];
-        return mkclass(urole.enemy1sym, 0);
+        return mkclass(qrole->enemy1sym, 0);
     }
-    qpm = urole.enemy2num;
+    qpm = qrole->enemy2num;
     if (qpm != NON_PM && rn2(5) && !(mvitals[qpm].mvflags & G_GENOD))
         return &mons[qpm];
-    return mkclass(urole.enemy2sym, 0);
+    return mkclass(qrole->enemy2sym, 0);
 }
 
 /* special levels can include a custom arrival message; display it */

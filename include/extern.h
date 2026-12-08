@@ -713,6 +713,7 @@ E boolean FDECL(Can_dig_down, (d_level *));
 E boolean FDECL(Can_rise_up, (int, int, d_level *));
 E boolean FDECL(has_ceiling, (d_level *));
 E boolean FDECL(In_quest, (d_level *));
+E boolean FDECL(In_artifact_quest, (d_level *));
 E boolean FDECL(In_mines, (d_level *));
 E boolean FDECL(In_icequeen_branch, (d_level *));
 E boolean FDECL(In_vecna_branch, (d_level *));
@@ -2348,6 +2349,9 @@ E struct obj *FDECL(find_quest_artifact, (unsigned));
 E void FDECL(com_pager, (int));
 E void FDECL(qt_pager, (int));
 E struct permonst *NDECL(qt_montype);
+E boolean FDECL(start_artifact_quest, (int, int));
+E void NDECL(artifact_quest_hostile);
+E void NDECL(artifact_quest_clear_levels);
 E void NDECL(deliver_splev_message);
 
 /* ### random.c ### */

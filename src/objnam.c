@@ -5342,6 +5342,38 @@ struct obj *no_wish;
         }
     }
 
+    if (otmp->oartifact && any_quest_artifact(otmp)
+        && !is_quest_artifact(otmp) && !non_wishable_artifact(otmp)) {
+        const struct Role *role = roles;
+        int role_index = -1;
+
+        if (otmp->oartifact == ART_MAGIC_MIRROR_OF_MERLIN) {
+            int leader = (u.ualign.type == A_LAWFUL)
+                             ? PM_MORGAN_LE_FAY
+                         : (u.ualign.type == A_CHAOTIC)
+                             ? PM_KING_ARTHUR
+                             : (rn2(2) ? PM_KING_ARTHUR : PM_MORGAN_LE_FAY);
+
+            while (role->name.m && role->ldrnum != leader)
+                role++;
+        } else {
+            while (role->name.m && role->questarti != otmp->oartifact)
+                role++;
+        }
+        if (role->name.m)
+            role_index = (int) (role - roles);
+        if (role_index >= 0) {
+            if (!start_artifact_quest(role_index, otmp->otyp)) {
+                artifact_exists(otmp, ONAME(otmp), FALSE);
+                obfree(otmp, (struct obj *) 0);
+                return (struct obj *) &zeroobj;
+            }
+            artifact_exists(otmp, ONAME(otmp), FALSE);
+            obfree(otmp, (struct obj *) 0);
+            return (struct obj *) &zeroobj;
+        }
+    }
+
     /* more wishing abuse: don't allow wishing for the quest artifact
      * and make them pay; charge them for the wish anyway!
      * otherwise an increasing probability that the artifact returns

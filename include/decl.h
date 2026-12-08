@@ -70,6 +70,9 @@ E struct dgn_topology { /* special dungeon levels for speed */
     xchar d_sokoban_dnum;
     xchar d_mines_dnum, d_quest_dnum;
     d_level d_qstart_level, d_qlocate_level, d_nemesis_level;
+    xchar d_artifact_quest_dnum;
+    d_level d_artifact_qstart_level, d_artifact_qlocate_level,
+        d_artifact_qgoal_level;
     d_level d_knox_level;
     d_level d_nymph_level;
     d_level d_forest_level;
@@ -109,6 +112,10 @@ E struct dgn_topology { /* special dungeon levels for speed */
 #define qstart_level            (dungeon_topology.d_qstart_level)
 #define qlocate_level           (dungeon_topology.d_qlocate_level)
 #define nemesis_level           (dungeon_topology.d_nemesis_level)
+#define artifact_quest_dnum     (dungeon_topology.d_artifact_quest_dnum)
+#define artifact_qstart_level   (dungeon_topology.d_artifact_qstart_level)
+#define artifact_qlocate_level  (dungeon_topology.d_artifact_qlocate_level)
+#define artifact_qgoal_level    (dungeon_topology.d_artifact_qgoal_level)
 #define knox_level              (dungeon_topology.d_knox_level)
 #define nymph_level             (dungeon_topology.d_nymph_level)
 #define forest_level            (dungeon_topology.d_forest_level)

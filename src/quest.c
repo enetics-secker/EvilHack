@@ -22,6 +22,7 @@ STATIC_DCL void NDECL(chat_with_leader);
 STATIC_DCL void NDECL(chat_with_nemesis);
 STATIC_DCL void NDECL(chat_with_guardian);
 STATIC_DCL void FDECL(prisoner_speaks, (struct monst *));
+STATIC_DCL boolean FDECL(artifact_in_chain, (struct obj *, short));
 
 STATIC_OVL void
 on_start()
@@ -163,6 +164,123 @@ STATIC_OVL boolean
 not_capable()
 {
     return (boolean) (u.ulevel < MIN_QUEST_LEVEL);
+}
+
+boolean
+start_artifact_quest(role_index, artifact_otyp)
+int role_index;
+int artifact_otyp;
+{
+    int x, y, bestdist = COLNO * COLNO + ROWNO * ROWNO;
+    struct trap *trap;
+    coord pos;
+
+    if (u.uartifact_quest_active || role_index < 0
+        || !roles[role_index].name.m || !roles[role_index].questarti) {
+        pline("The magic portal cannot open right now.");
+        return FALSE;
+    }
+
+    for (x = 1; x < COLNO - 1; ++x)
+        for (y = 0; y < ROWNO; ++y) {
+            int dist = dist2(x, y, u.ux, u.uy);
+
+            if ((x == u.ux && y == u.uy) || dist > 9 || dist >= bestdist
+                || !goodpos(x, y, &youmonst, 0L) || t_at(x, y))
+                continue;
+            bestdist = dist;
+            pos.x = x;
+            pos.y = y;
+        }
+    if (bestdist == COLNO * COLNO + ROWNO * ROWNO) {
+        pline("There is no room for a magic portal to open.");
+        return FALSE;
+    }
+
+    trap = maketrap(pos.x, pos.y, MAGIC_PORTAL);
+    if (!trap) {
+        pline("The magic portal fails to take shape.");
+        return FALSE;
+    }
+    trap->dst = artifact_qstart_level;
+    trap->tseen = 1;
+    newsym(pos.x, pos.y);
+
+    u.uartifact_quest_role = (short) role_index;
+    u.uartifact_quest_otyp = (short) artifact_otyp;
+    u.uartifact_quest_origin = u.uz;
+    u.uartifact_quest_x = pos.x;
+    u.uartifact_quest_y = pos.y;
+    u.uartifact_quest_active = 1;
+    pline("A magic portal opens to %s's quest!",
+          roles[role_index].name.m);
+
+    return TRUE;
+}
+
+void
+artifact_quest_hostile()
+{
+    struct monst *mtmp;
+
+    if (!In_artifact_quest(&u.uz))
+        return;
+    for (mtmp = fmon; mtmp; mtmp = mtmp->nmon) {
+        if (DEADMONSTER(mtmp))
+            continue;
+        mtmp->mtame = 0;
+        mtmp->mpeaceful = 0;
+        set_malign(mtmp);
+    }
+}
+
+void
+artifact_quest_clear_levels()
+{
+    int lev, ledger;
+    d_level dlev;
+    struct obj *otmp;
+    short artifact;
+    boolean have_artifact;
+
+    if (u.uartifact_quest_role < 0
+        || !roles[u.uartifact_quest_role].name.m)
+        return;
+    artifact = roles[u.uartifact_quest_role].questarti;
+    have_artifact = artifact_in_chain(invent, artifact);
+
+    for (lev = 1; lev <= dungeons[artifact_quest_dnum].num_dunlevs; ++lev) {
+        dlev.dnum = artifact_quest_dnum;
+        dlev.dlevel = lev;
+        ledger = ledger_no(&dlev);
+        if (level_info[ledger].flags & LFILE_EXISTS)
+            delete_levelfile(ledger);
+        level_info[ledger].flags &= ~(LFILE_EXISTS | VISITED | FORGOTTEN);
+    }
+    dungeons[artifact_quest_dnum].dunlev_ureached = 0;
+    remdun_mapseen(artifact_quest_dnum);
+
+    if (!have_artifact) {
+        otmp = mksobj(u.uartifact_quest_otyp, FALSE, FALSE);
+        artifact_exists(otmp, artiname(artifact), FALSE);
+        obfree(otmp, (struct obj *) 0);
+    }
+}
+
+STATIC_OVL boolean
+artifact_in_chain(chain, artifact)
+struct obj *chain;
+short artifact;
+{
+    struct obj *otmp;
+
+    for (otmp = chain; otmp; otmp = otmp->nobj) {
+        if (otmp->oartifact == artifact
+            || (Has_contents(otmp)
+                && artifact_in_chain(otmp->cobj, artifact)))
+            return TRUE;
+    }
+    return FALSE;
 }
 
 STATIC_OVL int
